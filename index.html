@@ -1,0 +1,247 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Game Theory Arcade</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orbit"></div>
+  <header class="hero">
+    <p class="eyebrow">Game Theory Arcade</p>
+    <h1>用小游戏体验博弈论</h1>
+    <p class="subtitle">从囚徒困境到公共物品，亲手操控策略、观察均衡、感受协作与背叛。</p>
+    <div class="hero-stats">
+      <div>
+        <span class="stat">4</span>
+        <span>迷你实验</span>
+      </div>
+      <div>
+        <span class="stat">6</span>
+        <span>核心概念</span>
+      </div>
+      <div>
+        <span class="stat">∞</span>
+        <span>策略组合</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="game-nav" aria-label="Game navigation">
+    <button class="nav-btn active" data-target="pd">囚徒困境</button>
+    <button class="nav-btn" data-target="chicken">胆小鬼/鹰鸽</button>
+    <button class="nav-btn" data-target="rps">混合策略</button>
+    <button class="nav-btn" data-target="public">公共物品</button>
+  </nav>
+
+  <main class="games">
+    <section id="pd" class="game-panel active">
+      <div class="panel-head">
+        <h2>囚徒困境：占优策略与重复博弈</h2>
+        <p>每轮选择「合作」或「背叛」。观察短期最优与长期互惠的拉扯。</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>支付矩阵</h3>
+          <table class="matrix">
+            <thead>
+              <tr>
+                <th></th>
+                <th>对手合作</th>
+                <th>对手背叛</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>你合作</th>
+                <td>3 / 3</td>
+                <td>0 / 5</td>
+              </tr>
+              <tr>
+                <th>你背叛</th>
+                <td>5 / 0</td>
+                <td>1 / 1</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>实验设置</h3>
+          <div class="control">
+            <label for="pd-action">你的策略</label>
+            <select id="pd-action">
+              <option value="C">每轮合作</option>
+              <option value="D">每轮背叛</option>
+              <option value="random">50% 随机</option>
+              <option value="tft">以牙还牙</option>
+            </select>
+          </div>
+          <div class="control">
+            <label for="pd-opponent">对手策略</label>
+            <select id="pd-opponent">
+              <option value="random">50% 随机</option>
+              <option value="alwaysC">一直合作</option>
+              <option value="alwaysD">一直背叛</option>
+              <option value="tft">以牙还牙</option>
+              <option value="grim">冷酷惩罚</option>
+            </select>
+          </div>
+          <div class="control">
+            <label for="pd-rounds">回合数</label>
+            <input id="pd-rounds" type="number" min="1" max="50" value="10" />
+          </div>
+          <button class="primary" id="pd-run">开始实验</button>
+          <p class="hint">概念：占优策略、重复博弈、声誉机制。</p>
+        </div>
+        <div class="card wide">
+          <h3>实验结果</h3>
+          <div class="result" id="pd-result">点击“开始实验”查看。</div>
+          <div class="rounds" id="pd-rounds-log"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="chicken" class="game-panel">
+      <div class="panel-head">
+        <h2>胆小鬼/鹰鸽：风险偏好与均衡</h2>
+        <p>如果双方都强硬会很糟糕；一方退让则另一方得利。</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>支付矩阵</h3>
+          <table class="matrix">
+            <thead>
+              <tr>
+                <th></th>
+                <th>对手强硬</th>
+                <th>对手退让</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>你强硬</th>
+                <td>-2 / -2</td>
+                <td>4 / 0</td>
+              </tr>
+              <tr>
+                <th>你退让</th>
+                <td>0 / 4</td>
+                <td>2 / 2</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>你的选择</h3>
+          <div class="toggle">
+            <button data-choice="H" class="choice-btn active">强硬 (Hawk)</button>
+            <button data-choice="D" class="choice-btn">退让 (Dove)</button>
+          </div>
+          <div class="control">
+            <label for="chicken-risk">对手风险偏好</label>
+            <input id="chicken-risk" type="range" min="0" max="100" value="60" />
+            <span id="chicken-risk-value">60%</span>
+          </div>
+          <button class="primary" id="chicken-play">对决一次</button>
+          <p class="hint">概念：风险、混合策略、协调失败。</p>
+        </div>
+        <div class="card wide">
+          <h3>对决反馈</h3>
+          <div class="result" id="chicken-result">选择策略并对决。</div>
+          <div class="mini" id="chicken-advice"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rps" class="game-panel">
+      <div class="panel-head">
+        <h2>混合策略：石头剪刀布</h2>
+        <p>在零和博弈中，随机化是最强防御。</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>你的出招</h3>
+          <div class="toggle">
+            <button data-rps="R" class="choice-btn active">石头</button>
+            <button data-rps="P" class="choice-btn">布</button>
+            <button data-rps="S" class="choice-btn">剪刀</button>
+          </div>
+          <button class="primary" id="rps-play">出招</button>
+          <p class="hint">概念：零和博弈、无纯策略均衡。</p>
+        </div>
+        <div class="card">
+          <h3>AI 混合策略</h3>
+          <div class="control">
+            <label for="rps-rock">石头概率</label>
+            <input id="rps-rock" type="range" min="0" max="100" value="40" />
+            <span id="rps-rock-value">40%</span>
+          </div>
+          <div class="control">
+            <label for="rps-paper">布概率</label>
+            <input id="rps-paper" type="range" min="0" max="100" value="30" />
+            <span id="rps-paper-value">30%</span>
+          </div>
+          <div class="control">
+            <label for="rps-scissors">剪刀概率</label>
+            <input id="rps-scissors" type="range" min="0" max="100" value="30" />
+            <span id="rps-scissors-value">30%</span>
+          </div>
+          <div class="mini" id="rps-normalized"></div>
+        </div>
+        <div class="card wide">
+          <h3>结果统计</h3>
+          <div class="result" id="rps-result">出招后显示。</div>
+          <div class="score">
+            <div>胜: <span id="rps-win">0</span></div>
+            <div>平: <span id="rps-draw">0</span></div>
+            <div>负: <span id="rps-lose">0</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="public" class="game-panel">
+      <div class="panel-head">
+        <h2>公共物品：搭便车与社会最优</h2>
+        <p>所有人贡献会让整体受益，但个人容易选择少贡献。</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>你的贡献</h3>
+          <div class="control">
+            <label for="pg-contribution">贡献代币</label>
+            <input id="pg-contribution" type="range" min="0" max="10" value="6" />
+            <span id="pg-contribution-value">6</span>
+          </div>
+          <div class="control">
+            <label for="pg-group">其他三人平均贡献</label>
+            <input id="pg-group" type="range" min="0" max="10" value="4" />
+            <span id="pg-group-value">4</span>
+          </div>
+          <button class="primary" id="pg-calc">计算收益</button>
+          <p class="hint">概念：公共物品、社会最优、搭便车。</p>
+        </div>
+        <div class="card">
+          <h3>参数</h3>
+          <div class="mini">
+            小组人数：4<br />
+            公共回报乘数：1.6
+          </div>
+          <div class="mini" id="pg-advice"></div>
+        </div>
+        <div class="card wide">
+          <h3>收益结果</h3>
+          <div class="result" id="pg-result">设置贡献并计算。</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>提示：调整策略并多次尝试，感受均衡如何出现。</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
